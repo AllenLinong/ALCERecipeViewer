@@ -10,6 +10,7 @@ import com.tcoded.folialib.wrapper.task.WrappedTask;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -1032,6 +1033,9 @@ public class RecipeGUI {
     }
 
     private ItemStack buildModeButton(ButtonDef btn, String mode) {
+        if (btn.material() != null && Tag.ITEMS_SKULLS.isTagged(btn.material())) {
+            return buildButtonOrCE(btn, MenuConfig.vars("mode", furnaceModeDisplay(mode)));
+        }
         Material mat = switch (mode) {
             case "blast" -> Material.BLAST_FURNACE;
             case "furnace" -> Material.FURNACE;

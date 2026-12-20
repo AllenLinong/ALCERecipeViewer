@@ -91,6 +91,29 @@ features:
   debug: false  # 调试模式：点击配方显示名称解析信息
 ```
 
+### 菜单头颅图标
+
+在 `menu.yml` 或 `recipesmenu.yml` 的 `buttons` 下修改现有按钮。普通玩家头颅使用 `material: "PLAYER_HEAD"`，也可以直接使用 `CREEPER_HEAD`、`SKELETON_SKULL` 等原版材质。
+
+以下是主菜单工作台按钮使用指定玩家皮肤的示例。
+
+```yaml
+main_menu:
+  buttons:
+    A:
+      material: "PLAYER_HEAD"
+      skull_owner: "Notch"
+      name: "{@category_crafting}"
+      category: "crafting"
+      triggers:
+        left:
+          - "open_category: crafting"
+```
+
+- `skull_owner` 接受玩家名或 UUID。离线皮肤异步加载，查询完成后重新打开菜单即可看到皮肤。
+- `skull-texture` 接受 `textures.minecraft.net` 纹理 URL、纹理 ID 或 `textures` Base64。有效的固定纹理优先于 `skull_owner`。
+- 更新配置后执行 `/alcerecipes reload`。
+
 ---
 
 ## 📝 更新日志

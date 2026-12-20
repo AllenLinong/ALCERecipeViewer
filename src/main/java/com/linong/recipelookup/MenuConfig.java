@@ -7,6 +7,8 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.profile.PlayerProfile;
 import com.linong.recipelookup.gui.MenuTriggerResolver;
 
 import java.io.File;
@@ -30,6 +32,7 @@ public class MenuConfig {
     private ConfigManager config;
     private File file;
     private FileConfiguration yaml;
+    private final Map<String, MenuHead.Owner> headOwners = new HashMap<>();
 
     // 已解析的菜单
     private MenuDef mainMenu;
@@ -63,6 +66,7 @@ public class MenuConfig {
 
     public void load() {
         this.config = plugin.getConfigManager();
+        headOwners.clear();
         migrateMenuFile("menu.yml", CONFIG_VERSION);
         migrateMenuFile("recipesmenu.yml", CREATOR_CONFIG_VERSION);
 
@@ -199,13 +203,16 @@ public class MenuConfig {
         String matStr = s.getString("material");
         String ceItem = null;
         if (matStr != null && !matStr.isEmpty()) {
-            if (matStr.contains(":")) {
+            if (matStr.equalsIgnoreCase("minecraft:player_head")) {
+                mat = Material.PLAYER_HEAD;
+            } else if (matStr.contains(":")) {
                 ceItem = matStr; // CE 物品 ID（如 internal:cooking_info）
                 mat = Material.PAPER; // 占位
             } else {
-                try { mat = Material.valueOf(matStr.toUpperCase()); } catch (IllegalArgumentException ignored) {}
+                try { mat = Material.valueOf(matStr.toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException ignored) {}
             }
         }
+        MenuHead head = parseHead(s, mat);
 
         String name = s.getString("name", defaultName != null ? defaultName : "");
         boolean dynamic = s.getBoolean("dynamic", false);
@@ -232,7 +239,34 @@ public class MenuConfig {
         }
 
         return withEncodedTriggers(new ButtonDef(mat, name, lore, action, category, dynamic,
-                ceItem, sound, command, asPlayer, Map.copyOf(triggers)));
+                ceItem, sound, command, asPlayer, Map.copyOf(triggers), Map.of(), head));
+    }
+
+    private MenuHead parseHead(ConfigurationSection button, Material material) {
+        String texture = button.getString("skull-texture", "").strip();
+        String owner = button.getString("skull_owner", "").strip();
+        if (texture.isEmpty() && owner.isEmpty()) return null;
+        String fileName = button.getCurrentPath().startsWith("recipe_creator_") ? "recipesmenu.yml" : "menu.yml";
+        String path = fileName + " 的 " + button.getCurrentPath();
+        if (material != Material.PLAYER_HEAD) {
+            plugin.getLogger().warning(path + " 的头颅皮肤配置需要 PLAYER_HEAD 材质");
+            return null;
+        }
+        if (!texture.isEmpty()) {
+            try {
+                return MenuHead.fixedTexture(texture);
+            } catch (IllegalArgumentException e) {
+                plugin.getLogger().warning(path + ".skull-texture 无效，请填写 Minecraft 纹理 URL、ID 或 Base64");
+            }
+        }
+        if (!owner.isEmpty()) {
+            try {
+                return headOwners.computeIfAbsent(owner.toLowerCase(Locale.ROOT), key -> new MenuHead.Owner(owner));
+            } catch (IllegalArgumentException e) {
+                plugin.getLogger().warning(path + ".skull_owner 无效，请填写玩家名或 UUID");
+            }
+        }
+        return null;
     }
 
     /** 加载时预计算四种点击类型的动作编码串，写按钮物品 PDC 用（点击路径零配置查询） */
@@ -246,7 +280,7 @@ public class MenuConfig {
         }
         return new ButtonDef(def.material(), def.name(), def.lore(), def.action(), def.category(),
                 def.dynamic(), def.ceItem(), def.sound(), def.command(), def.asPlayer(),
-                def.triggers(), Map.copyOf(encoded));
+                def.triggers(), Map.copyOf(encoded), def.head());
     }
 
     // ==================== 槽位计算 ====================
@@ -326,6 +360,10 @@ public class MenuConfig {
         ItemStack item = new ItemStack(btn.material != null ? btn.material : Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;
+        if (btn.head != null && meta instanceof SkullMeta skull) {
+            PlayerProfile profile = btn.head.profile();
+            if (profile != null) skull.setOwnerProfile(profile);
+        }
 
         // 名称：先解析 {@lang-key}（展开后可能含 {变量}），再替换 {变量}
         String name = resolveLang(btn.name);
@@ -401,7 +439,7 @@ public class MenuConfig {
                             String action, String category, boolean dynamic,
                             String ceItem, String sound, String command, boolean asPlayer,
                             Map<String, List<String>> triggers,
-                            Map<String, String> encodedTriggers) {
+                            Map<String, String> encodedTriggers, MenuHead head) {
         /** CE 物品 ID（如 internal:cooking_info），null 表示使用标准 Material */
         public String ceItem() { return ceItem; }
         /** 按钮点击声音（原版 Sound 键名或 CE 自定义声音 ID），默认 "block.note_block.pling" */
@@ -413,6 +451,14 @@ public class MenuConfig {
         public Map<String, List<String>> triggers() { return triggers; }
         /** 加载时按 MenuTriggerResolver 预计算的各点击类型动作编码串（click → encoded），点击路径零配置查询 */
         public Map<String, String> encodedTriggers() { return encodedTriggers; }
+
+        public ButtonDef(Material material, String name, List<String> lore,
+                         String action, String category, boolean dynamic,
+                         String ceItem, String sound, String command, boolean asPlayer,
+                         Map<String, List<String>> triggers, Map<String, String> encodedTriggers) {
+            this(material, name, lore, action, category, dynamic, ceItem, sound, command,
+                    asPlayer, triggers, encodedTriggers, null);
+        }
 
         public ButtonDef(Material material, String name, List<String> lore,
                          String action, String category, boolean dynamic,

@@ -7,6 +7,7 @@
 # 文字使用 {@key} 引用 lang 文件中的 menu 节点
 #
 # 按钮配置项与 triggers 动作写法同 menu.yml（见其头部说明）。
+# PLAYER_HEAD 按钮可配置 skull_owner（玩家名或 UUID）或 skull-texture（纹理 URL、ID 或 Base64）。
 # 本文件创建器用到的业务动作:
 #   open_creator: 类型        - 打开指定类型创建器（shaped/shapeless/furnace/smithing/
 #                               stonecutting/campfire/smoking/brewing）

@@ -11,6 +11,10 @@
 # 管理端主菜单额外显示隐藏数。
 # 按钮配置项:
 #   material: 原版 Material 枚举值（如 CRAFTING_TABLE）或 CE 自定义物品 ID（如 namespace:item_id）
+#             PLAYER_HEAD 或 minecraft:player_head 显示玩家头颅，CREEPER_HEAD 等原版头颅也可直接使用
+#   skull_owner: 玩家名或 UUID，仅用于 PLAYER_HEAD。离线皮肤异步加载，完成后重新打开菜单即可看到
+#   skull-texture: Minecraft 纹理 URL、纹理 ID 或 textures Base64，仅用于 PLAYER_HEAD
+#                  有效的固定纹理优先于 skull_owner，两个字段均可省略
 #   name: 按钮显示名称，支持 {@key} 语言引用
 #   lore: 按钮说明文字列表
 #   category: 分类 ID（主菜单分类按钮需要，用于统计配方数量）
