@@ -76,7 +76,7 @@ mvn package -DskipTests
 ### 构建结果
 
 构建成功后，在 `target/` 目录下生成：
-- `ALCERecipeViewer-1.0.0.jar` - 主插件文件（含 FoliaLib shade）
+- `ALCERecipeViewer-1.1.4.jar` - 主插件文件（含 FoliaLib shade）
 
 ### 本地快速构建命令
 
@@ -150,7 +150,7 @@ mvn clean package -DskipTests -Dfile.encoding=UTF-8
 
 ```bash
 # 将构建的 JAR 复制到服务器 plugins 目录
-cp target/ALCERecipeViewer-1.0.0.jar /path/to/server/plugins/
+cp target/ALCERecipeViewer-1.1.4.jar /path/to/server/plugins/
 ```
 
 ## 📝 开发建议

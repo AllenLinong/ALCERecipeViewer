@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 "/c/maven/apache-maven-3.9.9/bin/mvn" clean package -DskipTests
-# Output: target/ALCERecipeViewer-1.0.1.jar
+# Output: target/ALCERecipeViewer-1.1.4.jar
 ```
 
 - **Java 17+** required (Java 21 at `D:\JAVA21`), **Maven 3.9.9** at `C:\maven\apache-maven-3.9.9`

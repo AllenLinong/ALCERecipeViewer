@@ -46,8 +46,8 @@
 ### 安装步骤
 
 1. 确保服务器已安装 **CraftEngine** 插件
-2. 将 `ALCERecipeViewer-1.0.0.jar` 放入 `plugins` 文件夹
-3. 重启服务器（或输入 `/alcerecipes reload`）
+2. 将 `ALCERecipeViewer-1.1.4.jar` 放入 `plugins` 文件夹
+3. 重启服务器以加载新插件。之后仅修改菜单配置时，可用 `/alcerecipes reload` 重载配置。
 4. 插件启动 5 秒后自动加载 CE 配方（CE 初始化较晚）
 5. 输入 `/alcerecipes` 打开配方浏览器
 
@@ -95,7 +95,7 @@ features:
 
 在 `menu.yml` 或 `recipesmenu.yml` 的 `buttons` 下修改现有按钮。普通玩家头颅使用 `material: "PLAYER_HEAD"`，也可以直接使用 `CREEPER_HEAD`、`SKELETON_SKULL` 等原版材质。
 
-以下是主菜单工作台按钮使用指定玩家皮肤的示例。
+例如，要让主菜单的工作台按钮显示指定玩家的皮肤，找到 `menu.yml` 中的 `main_menu → buttons → A`，修改 `material` 并添加 `skull_owner`，保留原有的名称、说明和点击动作。
 
 ```yaml
 main_menu:
@@ -104,19 +104,36 @@ main_menu:
       material: "PLAYER_HEAD"
       skull_owner: "Notch"
       name: "{@category_crafting}"
+      lore:
+        - "{@category_crafting_desc}"
+        - "{@recipe_count}"
+        - ""
+        - "{@click_browse}"
       category: "crafting"
       triggers:
         left:
           - "open_category: crafting"
 ```
 
-- `skull_owner` 接受玩家名或 UUID。离线皮肤异步加载，查询完成后重新打开菜单即可看到皮肤。
-- `skull-texture` 接受 `textures.minecraft.net` 纹理 URL、纹理 ID 或 `textures` Base64。有效的固定纹理优先于 `skull_owner`。
-- 更新配置后执行 `/alcerecipes reload`。
+将 `Notch` 换成玩家名或 UUID。离线玩家的皮肤会异步加载，查询完成后重新打开菜单即可看到。
+
+如果要固定图标，保留 `material: "PLAYER_HEAD"`，把 `skull_owner` 这一行换成下面这行。
+
+```yaml
+      skull-texture: "b3fbd454b599df593f57101bfca34e67d292a8861213d2202bb575da7fd091ac"
+```
+
+`skull-texture` 也接受 `textures.minecraft.net` 的完整纹理链接或 `textures` 的 Base64 值。两个字段同时存在时，插件优先使用有效的固定纹理。
+
+保存配置后执行 `/alcerecipes reload`，重新打开菜单查看效果。
 
 ---
 
 ## 📝 更新日志
+
+### [v1.1.4](UPDATE-1.1.4.md)
+
+- 菜单按钮支持玩家头颅和自定义皮肤，可按玩家名或 UUID 加载皮肤，也可使用固定纹理。见[配置示例](#菜单头颅图标)。
 
 ### v1.0.7
 
